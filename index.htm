@@ -76,7 +76,7 @@
       background: var(--color-point);
     }
 
-    /* 스크롤 시 등장 요소 (Framer Motion 대체) */
+    /* 스크롤 시 등장 요소 */
     .reveal-section {
       opacity: 0;
       transform: translateY(30px);
@@ -89,6 +89,28 @@
   </style>
 </head>
 <body class="min-h-screen relative p-4 md:p-8 lg:py-12 lg:px-4 selection:bg-[var(--color-point)] selection:text-[var(--color-paper)]">
+    
+  <!-- === [BGM 오디오 & 입장 오버레이] === -->
+  <audio id="bgm" loop>
+    <source src="https://raw.githubusercontent.com/boisei1919/ganggong/main/김선달.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="enter-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[var(--color-paper)] text-[var(--color-ink)] transition-opacity duration-1000 cursor-pointer">
+    <div class="text-center flex flex-col items-center">
+      <!-- 김선달 도장 마크 -->
+      <div class="w-16 h-16 border-[3px] border-[var(--color-point)] text-[var(--color-point)] flex items-center justify-center font-serif font-bold text-xl mb-6 bg-[var(--color-paper)] rotate-3">
+         鳳伊<br/>金氏
+      </div>
+      <h1 class="text-3xl md:text-5xl font-serif font-black mb-4">김선달 DOSSIER</h1>
+      <p class="font-sans text-[var(--color-jade)] mb-12 tracking-widest text-sm font-bold">조선팔도 유람기</p>
+      
+      <!-- 깜빡이는 텍스트 효과 -->
+      <p class="font-sans text-sm md:text-base border border-[var(--color-ink)] px-8 py-3 hover:bg-[var(--color-ink)] hover:text-[var(--color-paper)] transition-colors duration-300 animate-pulse">
+        화면을 클릭하여 입장
+      </p>
+    </div>
+  </div>
+  <!-- =============================================== -->
 
   <!-- 배경 붓글씨 파편 장식 -->
   <div class="fixed -bottom-10 -right-4 md:-right-10 text-[200px] md:text-[350px] font-serif font-bold z-[-1] opacity-[0.03] select-none pointer-events-none text-[var(--color-ink)] leading-none">
@@ -380,8 +402,9 @@
     </footer>
   </div>
 
-  <!-- 스크롤 이벤트 바닐라 자바스크립트 -->
+  <!-- 스크롤 이벤트 및 클릭 음악 재생 자바스크립트 -->
   <script>
+    // 1. 스크롤 애니메이션
     document.addEventListener("DOMContentLoaded", () => {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -398,6 +421,25 @@
       document.querySelectorAll('.reveal-section').forEach(section => {
         observer.observe(section);
       });
+    });
+
+    // 2. 화면 클릭 시 배경음악 재생 및 오버레이 제거
+    const bgm = document.getElementById('bgm');
+    const enterScreen = document.getElementById('enter-screen');
+
+    bgm.volume = 0.4; // 0.0 ~ 1.0 사이로 볼륨 조절
+
+    enterScreen.addEventListener('click', () => {
+      // 1. 음악 재생
+      bgm.play();
+      
+      // 2. 오버레이 투명도를 0으로 만들어 서서히 사라지게 함
+      enterScreen.style.opacity = '0';
+      
+      // 3. 1초 뒤 요소 숨김
+      setTimeout(() => {
+        enterScreen.style.display = 'none';
+      }, 1000);
     });
   </script>
 </body>
